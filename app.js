@@ -226,7 +226,7 @@ $("#save").onclick = async () => {
     try {
       await navigator.share({ files: [file] });
       take.saved = true;
-  count("Запись сохранена");
+      count("Запись сохранена");
       return;
     } catch (e) {
       if (e.name === "AbortError") return;
