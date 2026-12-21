@@ -1,7 +1,7 @@
 // Анонимная статистика через GoatCounter: без cookie, имён и идентификаторов.
 // Уходит только название события. Голос, адрес страницы и тексты историй не отправляются.
 
-const ENDPOINT = "https://CODE.goatcounter.com/count";
+const ENDPOINT = "https://storytell-randomizer.goatcounter.com/count";
 const HOST = "tnyking-creator.github.io"; // на локальной копии ничего не считаем
 
 const on = location.hostname === HOST && !navigator.globalPrivacyControl && navigator.doNotTrack !== "1";
