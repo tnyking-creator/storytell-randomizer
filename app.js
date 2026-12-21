@@ -136,7 +136,7 @@ function finish() {
   $("#heckle").hidden = true;
   $("#cards").hidden = true;
   $("#pause").textContent = "Ещё раз";
-  $("#stop").textContent = "К настройкам";
+  $("#stop").textContent = "Настройки";
 }
 
 function drawCard(kind) {
