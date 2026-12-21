@@ -1,5 +1,6 @@
 import { events, tones, heckles } from "./data.js";
 import { EVERY, TIME, clampTime, encode, decode, makeDeck, heckleTimes, createRun, lampAt, formatTime } from "./engine.js";
+import * as recorder from "./recorder.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -63,7 +64,7 @@ function toast(text) {
   $("#toast").textContent = text;
   $("#toast").classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("#toast").classList.remove("on"), 3500);
+  toastTimer = setTimeout(() => $("#toast").classList.remove("on"), Math.max(3500, text.length * 70));
 }
 
 /* ---------- Рассказ ---------- */
@@ -75,10 +76,16 @@ const CARDS = { event: $("#event"), tone: $("#tone") };
 let run = null; // ход рассказа из createRun
 let clock = null; // { passed, since }: since пустой, когда пауза
 let ticker, wakeLock, audio;
+let marks = []; // что и когда выпало: { at, text }
+let recording = false;
+let over = false; // рассказ окончен, на экране разбор
+let take = null; // последняя запись: { blob, url, broken, marks, length, date, saved }
 
 const passed = () => clock.passed + (clock.since ? (Date.now() - clock.since) / 1000 : 0);
 
-$("#start").onclick = () => {
+$("#start").onclick = start;
+
+async function start() {
   if (!settings.events && !settings.tones) return toast("Отметь хотя бы одно упражнение.");
   // Звук разрешён только после нажатия, поэтому включаем его здесь
   try {
@@ -86,6 +93,20 @@ $("#start").onclick = () => {
     audio.resume();
   } catch { audio = null; }
 
+  if ($("#record").checked) {
+    if (take && !take.saved && !confirm("Прошлая запись не сохранена и сотрётся. Начать новую?")) return;
+    $("#start").disabled = $("#pause").disabled = true; // пока телефон спрашивает про микрофон
+    const problem = await recorder.begin();
+    $("#start").disabled = $("#pause").disabled = false;
+    if (problem) return toast(problem);
+    recording = true;
+    dropTake();
+  }
+
+  marks = [];
+  over = false;
+  $("#review").hidden = true;
+  $("#player").pause();
   run = createRun({
     total: settings.total,
     every: { event: settings.events && settings.eventEvery, tone: settings.tones && settings.toneEvery },
@@ -110,7 +131,7 @@ $("#start").onclick = () => {
   clearInterval(ticker);
   ticker = setInterval(tick, 100);
   tick();
-};
+}
 
 function tick() {
   if (!clock?.since) return;
@@ -120,24 +141,120 @@ function tick() {
 
   const lamp = left <= lampAt(settings.total);
   document.documentElement.classList.toggle("lamp", lamp);
-  note(left === 0 ? "Время! Последняя фраза, и уходи" : lamp ? "Лампа горит, веди к финалу" : "");
+  note(left === 0 ? "Время! Последняя фраза, и уходи" : lamp ? "Лампа горит, веди к финалу" : recording ? "Идёт запись" : "");
   if (left === 0) return finish();
 
   const changed = run.advance(t);
-  for (const kind of changed) if (kind !== "heckle") drawCard(kind);
+  for (const kind of changed) {
+    mark(kind, t);
+    if (kind !== "heckle") drawCard(kind);
+  }
   drawHeckle();
   drawBars(t);
   if (changed.length) signal(changed);
 }
 
-function finish() {
-  halt();
+const MARK = {
+  event: (value) => value,
+  tone: ([name]) => `Характер: ${name.toLowerCase()}`,
+  heckle: (value) => `Помеха: ${value}`,
+};
+const mark = (kind, at) => marks.push({ at, text: MARK[kind](run.now[kind]) });
+
+async function finish() {
+  over = true;
   signal(["end"]);
+  $("#pause").disabled = $("#stop").disabled = true; // запись дописывается
+  await halt();
+  $("#pause").disabled = $("#stop").disabled = false;
+  drawReview(marks);
+}
+
+// Разбор: что выпадало, а если шла запись, то ещё и плеер с переходом к каждой карточке
+function drawReview(list, sound = take?.marks === list ? take : null) {
   $("#heckle").hidden = true;
   $("#cards").hidden = true;
   $("#pause").textContent = "Ещё раз";
   $("#stop").textContent = "Настройки";
+  $("#player").hidden = $("#save").hidden = !sound;
+  $("#broken").hidden = !sound?.broken;
+  if (sound && $("#player").src !== sound.url) $("#player").src = sound.url;
+  $("#marks").replaceChildren(...list.map(({ at, text }) => {
+    const li = document.createElement("li");
+    const row = document.createElement(sound ? "button" : "p");
+    const time = document.createElement("time");
+    time.textContent = formatTime(Math.floor(at));
+    row.append(time, text);
+    if (sound) {
+      row.type = "button";
+      row.onclick = () => {
+        $("#player").currentTime = Math.max(0, at - 1); // чуть раньше, чтобы слышать переход
+        $("#player").play();
+      };
+    }
+    li.append(row);
+    return li;
+  }));
+  $("#review").hidden = false;
 }
+
+// Chrome не знает длину свежей записи, пока не дойдёт до конца, и без этого не работает перемотка
+$("#player").onloadedmetadata = () => {
+  const player = $("#player");
+  if (player.duration !== Infinity) return;
+  player.ondurationchange = () => {
+    if (player.duration === Infinity) return;
+    player.ondurationchange = null;
+    player.currentTime = 0;
+  };
+  player.currentTime = 1e7;
+};
+
+$("#player").ontimeupdate = () => {
+  const now = $("#player").currentTime + 1.05;
+  const current = take ? take.marks.findLastIndex((m) => m.at <= now) : -1;
+  [...$("#marks").children].forEach((li, i) => li.classList.toggle("current", i === current));
+};
+
+$("#save").onclick = async () => {
+  const file = recorder.toFile(take.blob, take.date);
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      take.saved = true;
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return;
+    }
+  }
+  const link = document.createElement("a");
+  link.href = take.url;
+  link.download = file.name;
+  link.click();
+  take.saved = true;
+};
+
+$("#last").onclick = () => {
+  over = true;
+  $("#home").hidden = true;
+  $("#stage").hidden = false;
+  drawClock(Math.round(take.length));
+  note("Последняя запись");
+  drawReview(take.marks);
+  scrollTo(0, 0);
+};
+
+function dropTake() {
+  if (!take) return;
+  $("#player").removeAttribute("src");
+  URL.revokeObjectURL(take.url);
+  take = null;
+  $("#last").hidden = true;
+}
+
+addEventListener("beforeunload", (e) => {
+  if (recording || (take && !take.saved)) e.preventDefault();
+});
 
 function drawCard(kind) {
   const card = CARDS[kind];
@@ -171,6 +288,7 @@ function drawBars(t) {
 for (const [kind, card] of Object.entries(CARDS)) {
   card.querySelector(".swap").onclick = () => {
     run.swap(kind, passed());
+    mark(kind, passed());
     drawCard(kind);
     drawBars(passed());
   };
@@ -200,36 +318,55 @@ function drawClock(left) {
 }
 
 $("#pause").onclick = () => {
-  if ($("#cards").hidden) return $("#start").click(); // рассказ окончен, это «Ещё раз»
+  if (over) return start(); // это «Ещё раз»
   if (clock.since) {
     clock = { passed: passed(), since: null };
     $("#pause").textContent = "Продолжить";
     note("Пауза");
     wakeLock?.release();
+    recorder.pause();
   } else {
     clock.since = Date.now();
     $("#pause").textContent = "Пауза";
     keepAwake();
+    if (recording) recorder.resume();
     tick();
   }
 };
 
-// Останавливает часы и отпускает экран
-function halt() {
+// Останавливает часы, отпускает экран и дописывает запись
+async function halt() {
   clearInterval(ticker);
-  if (clock) clock.since = null;
+  if (clock) clock = { passed: passed(), since: null };
   wakeLock?.release();
   wakeLock = null;
+  if (!recording) return;
+  recording = false;
+  const list = marks;
+  const length = clock.passed;
+  const made = await recorder.stop();
+  if (!made) return toast("Запись не сохранилась: микрофон ничего не отдал.");
+  take = { ...made, url: URL.createObjectURL(made.blob), marks: list, length, date: new Date(), saved: false };
+  $("#last").hidden = false;
 }
 
 function closeStage() {
   halt();
+  $("#player").pause();
   document.documentElement.classList.remove("lamp");
   $("#stage").hidden = true;
   $("#home").hidden = false;
   scrollTo(0, 0);
 }
-$("#stop").onclick = () => { closeStage(); $("#start").focus(); };
+$("#stop").onclick = () => {
+  if (recording) {
+    document.documentElement.classList.remove("lamp");
+    note("Готово");
+    return finish();
+  }
+  closeStage();
+  $("#start").focus();
+};
 
 // Не даём телефону погасить экран посреди истории. Где не поддерживается, просто работаем без этого.
 async function keepAwake() {
@@ -251,7 +388,7 @@ const SIGNALS = {
 function signal(changed) {
   const kind = ["end", "heckle", "tone", "event"].find((k) => changed.includes(k));
   navigator.vibrate?.(SIGNALS[kind].buzz);
-  if (!audio || !settings.sound) return;
+  if (!audio || !settings.sound || recording) return; // во время записи сигналы попали бы в неё
   SIGNALS[kind].notes.forEach((freq, i) => {
     const at = audio.currentTime + i * 0.18;
     const osc = audio.createOscillator();

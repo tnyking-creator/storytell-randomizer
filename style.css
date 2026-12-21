@@ -95,6 +95,18 @@ select { font: inherit; font-weight: 700; color: var(--chalk); background-color:
 #heckle .text { font-weight: 800; font-size: clamp(1.5rem, 7vw, 2.75rem); line-height: 1.2; }
 #heckle button { margin-top: .9rem; min-height: 48px; padding: 0 1.25rem; border-radius: 4px; background: var(--ink); color: var(--chalk); font-weight: 700; }
 @keyframes slap { from { transform: rotate(3deg) scale(1.25); opacity: 0; } }
+/* Разбор после рассказа */
+#review { padding-bottom: 1rem; }
+#player { width: 100%; display: block; margin-bottom: .75rem; }
+#save { width: 100%; min-height: 48px; border-radius: 4px; background: var(--chalk); color: var(--ink); font-weight: 700; margin-bottom: .75rem; }
+#broken { margin-bottom: .75rem; }
+#marks { list-style: none; padding: 0; }
+#marks li > * { display: flex; gap: .9rem; width: 100%; padding: .6rem .5rem; text-align: left; border-radius: 4px; }
+#marks button { min-height: 44px; }
+#marks time { flex: none; width: 3.2em; font-weight: 700; font-variant-numeric: tabular-nums; }
+#marks .current { background: rgb(0 0 0 / .28); border-radius: 4px; }
+#last { align-self: flex-start; }
+
 .lamp, .lamp body, .lamp .bar { background: var(--lamp); }
 .lamp .main { background: var(--chalk); }
 

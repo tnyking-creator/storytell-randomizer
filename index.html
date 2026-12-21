@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Выкручивайся: тренажёр историй для стендапа</title>
 <meta name="description" content="Рассказываешь свою историю, а по ходу выпадают обстоятельства, характеры и помехи из зала.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0f4a3c">
 <meta property="og:type" content="website">
@@ -64,9 +64,15 @@
       <span><b>Помеха из зала</b>В случайный момент в зале что-то произойдёт. Ответь и вернись в историю.</span></label>
   </div>
   <div class="option">
+    <label><input id="record" type="checkbox">
+      <span><b>Записать голос</b>В конце переслушаешь с любой карточки. Запись остаётся у тебя, сигналы на это время выключатся.</span></label>
+  </div>
+  <div class="option">
     <label><input id="sound" type="checkbox"><span><b>Звук при смене</b></span></label>
   </div>
 
+
+  <button id="last" class="link" type="button" hidden>Последняя запись</button>
 
   <div class="bar"><button id="start" class="main" type="button">Начать</button></div>
 </main>
@@ -90,6 +96,12 @@
       <p class="text"></p>
       <button type="button">Дальше</button>
     </div>
+  </div>
+  <div id="review" hidden>
+    <p id="broken" hidden>Микрофон прерывался, часть звука могла пропасть. Не сворачивай браузер во время рассказа.</p>
+    <audio id="player" controls></audio>
+    <button id="save" type="button">Сохранить или отправить</button>
+    <ol id="marks"></ol>
   </div>
   <div class="bar">
     <button id="pause" class="main" type="button">Пауза</button>
