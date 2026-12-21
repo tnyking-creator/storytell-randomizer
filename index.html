@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Выкручивайся: случайные обстоятельства для стендап-истории</title>
+<meta name="description" content="Выпадает место, человек, желание и беда. Рассказывай историю на время, с помехами из зала.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0f4a3c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Выкручивайся">
+<meta property="og:title" content="Выкручивайся: тренажёр историй для стендапа">
+<meta property="og:description" content="Выпадает место, человек, желание и беда. Рассказывай историю на время, с помехами из зала.">
+<meta property="og:url" content="https://tnyking-creator.github.io/storytell-randomizer/">
+<meta property="og:image" content="https://tnyking-creator.github.io/storytell-randomizer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ты в лифте, который застрял. При этом на тебе костюм медведя. Рядом твой начальник. Но у тебя начинается икота.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/onest-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dela-cyr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+
+<main id="board">
+  <header>
+    <h1>Выкручивайся</h1>
+    <button id="share" class="link" type="button">Поделиться</button>
+  </header>
+  <p id="intro">Вот обстоятельства, расскажи историю. Удачное закрепи, остальное перекинь.</p>
+  <noscript><p>Без JavaScript обстоятельства не выпадут. Включи его в настройках браузера.</p></noscript>
+  <ol id="set"></ol>
+  <p id="hint"></p>
+  <div class="bar">
+    <button id="roll" class="main" type="button">Новый набор</button>
+    <button id="go" class="second" type="button">Рассказать</button>
+  </div>
+</main>
+
+<section id="stage" hidden>
+  <div id="setup">
+    <h2 tabindex="-1">Сколько рассказываешь?</h2>
+    <fieldset id="minutes">
+      <legend class="sr">Время на рассказ</legend>
+      <label><input type="radio" name="min" value="1"><span>1 минута</span></label>
+      <label><input type="radio" name="min" value="3" checked><span>3 минуты</span></label>
+      <label><input type="radio" name="min" value="5"><span>5 минут</span></label>
+    </fieldset>
+    <label class="check"><input id="heckle-on" type="checkbox" checked>
+      <span><b>Помеха из зала</b>В случайный момент что-то произойдёт. Отреагируй и вернись в историю.</span></label>
+    <p>Ближе к концу экран загорится красным, как лампа в клубе: пора к финалу.</p>
+    <div class="bar">
+      <button id="start" class="main" type="button">Начать</button>
+      <button id="back" class="second" type="button">К набору</button>
+    </div>
+  </div>
+
+  <div id="run" hidden>
+    <p id="clock" role="timer" tabindex="-1"></p>
+    <p id="note" role="status"></p>
+    <div id="heckle" role="alert" hidden>
+      <p></p>
+      <button type="button">Дальше</button>
+    </div>
+    <ul id="crib"></ul>
+    <div class="bar">
+      <button id="pause" class="main" type="button">Пауза</button>
+      <button id="stop" class="second" type="button">Закончить</button>
+    </div>
+  </div>
+</section>
+
+<p id="toast" role="status"></p>
+</body>
+</html>
