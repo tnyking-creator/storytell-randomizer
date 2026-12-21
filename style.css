@@ -1,4 +1,4 @@
-/* Пол сцены, на нём полоски скотча с фразами. Розовый скотч закреплён, красный экран - лампа комику. */
+/* Пол сцены, на нём полоски скотча с обстоятельствами. Розовое - помеха из зала, красный экран - лампа комику. */
 @font-face { font-family: Onest; src: url(fonts/onest-cyr.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
 @font-face { font-family: Onest; src: url(fonts/onest-lat.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
 @font-face { font-family: Dela; src: url(fonts/dela-cyr.woff2) format("woff2"); font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491; }
@@ -9,7 +9,7 @@
   --floor-deep: #0b382e;
   --chalk: #f1f6f1;
   --ink: #10241e;
-  --hold: #ff9db5;
+  --heckle: #ff9db5;
   --action: #ffc845;
   --lamp: #c4201b;
   --tape-size: clamp(1.25rem, 1rem + 1.3vw, 1.75rem);
@@ -22,43 +22,44 @@ body { font: 400 1rem/1.45 Onest, system-ui, sans-serif; color: var(--chalk); ba
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
-h2:focus, #clock:focus { outline: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#clock:focus { outline: none; }
 
-main, #setup, #run {
+main, #stage {
   max-width: 46rem; min-height: 100vh; min-height: 100svh; margin: auto;
   padding: max(.75rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left));
   display: flex; flex-direction: column;
 }
 
 header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-h1, h2 { font: 400 clamp(1.15rem, 6.4vw, 1.5rem)/1.15 Dela, Onest, sans-serif; }
+h1 { font: 400 clamp(1.15rem, 6.4vw, 1.5rem)/1.15 Dela, Onest, sans-serif; }
 .link { min-height: 44px; padding: 0 .25rem; text-decoration: underline; text-underline-offset: .25em; }
-#intro { margin-top: .25rem; text-wrap: pretty; }
+#intro { margin: .25rem 0 1rem; max-width: 34rem; text-wrap: pretty; }
 
-/* Набор */
-#set { list-style: none; padding: 0; margin-top: .75rem; }
-.row { padding-bottom: .5rem; }
-.top { display: flex; align-items: center; min-height: 44px; }
-.lead { margin-right: auto; }
-.tool { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
-.tool:last-child { margin-right: -10px; }
-.tool svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.tool[aria-pressed="true"] { color: var(--hold); }
-.tool[aria-pressed="true"] svg { fill: currentColor; }
-.tool[aria-disabled="true"] { opacity: .35; cursor: default; }
+/* Настройки. Выбранное упражнение лежит на светлом скотче */
+.option { margin-bottom: .5rem; border-radius: 4px; }
+.option label { cursor: pointer; }
+.option > label:first-child { display: flex; gap: .9rem; align-items: flex-start; padding: .6rem .9rem; min-height: 44px; }
+.option input { flex: none; width: 26px; height: 26px; margin-top: .1rem; accent-color: var(--action); }
+.option.big input { accent-color: var(--floor); }
+.option b { display: block; font-size: 1.0625rem; }
+.option:not(.big) > label { padding-inline: 0; }
+.option.big { background: var(--floor-deep); }
+.option.big > label:first-child { padding-top: .9rem; }
+.option.big b { font-size: var(--tape-size); line-height: 1.2; margin-bottom: .2rem; }
+.option.big:has(input:checked) { background: var(--chalk); color: var(--ink); }
+.every { display: none; align-items: center; gap: .6rem; padding: 0 .9rem .9rem calc(.9rem + 26px + .9rem); }
+.option:has(input:checked) .every { display: flex; }
+select { font: inherit; font-weight: 700; color: var(--chalk); background-color: var(--floor); border: 0; border-radius: 4px; min-height: 44px; padding: 0 .75rem; }
 
-.strip { text-wrap: pretty; overflow-wrap: anywhere; font-weight: 700; font-size: var(--tape-size); line-height: 1.6; transform: rotate(var(--tilt, 0deg)); transform-origin: left; }
-.strip span {
-  background: var(--chalk); color: var(--ink); padding: .1em .45em .13em;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color .2s;
-}
-.held .strip span { background: var(--hold); }
-.row:nth-child(1) { --tilt: -.5deg; } .row:nth-child(2) { --tilt: .35deg; } .row:nth-child(3) { --tilt: -.25deg; }
-.row:nth-child(4) { --tilt: .5deg; } .row:nth-child(5) { --tilt: -.4deg; } .row:nth-child(6) { --tilt: .25deg; }
-.fresh .strip { animation: unroll .38s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--delay, 0ms); }
-@keyframes unroll { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
-#hint { max-width: 34rem; padding-bottom: 1.25rem; min-height: 4.5em; }
+#time { border: 0; padding: 0; margin: .75rem 0 1rem; }
+#time legend { font-weight: 700; font-size: 1.0625rem; padding: 0; margin-bottom: .5rem; }
+.stepper { display: flex; align-items: center; justify-content: space-between; background: var(--floor-deep); border-radius: 4px; }
+.stepper button { width: 64px; height: 64px; font-size: 2rem; font-weight: 700; }
+.stepper button:disabled { opacity: .35; cursor: default; }
+#total { font: 400 2.25rem/1 Dela, Onest, sans-serif; }
+#presets { display: flex; gap: .5rem; margin-top: .5rem; }
+#presets button { flex: 1; min-height: 44px; border-radius: 4px; background: var(--floor-deep); white-space: nowrap; }
+#presets button[aria-pressed="true"] { background: var(--chalk); color: var(--ink); font-weight: 700; }
 
 /* Кнопки внизу под большой палец */
 .bar {
@@ -70,32 +71,29 @@ h1, h2 { font: 400 clamp(1.15rem, 6.4vw, 1.5rem)/1.15 Dela, Onest, sans-serif; }
 .second { flex: 2; box-shadow: inset 0 0 0 2px var(--chalk); }
 .bar button:active { transform: translateY(2px); }
 
-/* Перед рассказом */
-#setup { gap: 1.5rem; padding-top: max(2rem, env(safe-area-inset-top)); }
-#setup h2 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.5rem); }
-#minutes { border: 0; padding: 0; display: flex; gap: .5rem; }
-#minutes label { flex: 1; position: relative; }
-#minutes input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-#minutes span { display: grid; place-items: center; min-height: 64px; border-radius: 4px; font-weight: 700; text-align: center; background: var(--floor-deep); }
-#minutes input:checked + span { background: var(--chalk); color: var(--ink); }
-#minutes input:focus-visible + span { outline: 3px solid var(--action); outline-offset: 3px; }
-.check { display: flex; gap: .9rem; align-items: flex-start; cursor: pointer; max-width: 34rem; }
-.check input { flex: none; width: 28px; height: 28px; accent-color: var(--action); }
-.check b { display: block; }
-#setup > p { max-width: 34rem; }
-
-/* Рассказ */
-#clock { font: 400 clamp(5rem, 27vw, 12rem)/1 Dela, Onest, sans-serif; display: flex; justify-content: center; margin-top: 1.25rem; }
+/* Рассказ. Карточки читаются с вытянутой руки */
+#clock { font: 400 clamp(4rem, 22vw, 9rem)/1 Dela, Onest, sans-serif; display: flex; justify-content: center; margin-top: .5rem; }
 #clock span { width: .86em; text-align: center; }
 #clock span.colon { width: .44em; }
-#note { text-align: center; min-height: 1.5em; margin: .5rem 0 1rem; font-weight: 700; }
-#crib { list-style: none; padding: 0; margin-bottom: 1rem; max-width: 36rem; align-self: center; width: 100%; }
-#crib li { padding: .3rem 0; font-size: 1.0625rem; }
-#crib b { font-weight: 700; }
-#heckle { background: var(--hold); color: var(--ink); padding: 1.1rem 1.1rem 1.25rem; margin: 0 -.25rem 1rem; transform: rotate(-1.2deg); animation: slap .22s ease-out; }
-#heckle p { font-weight: 800; font-size: clamp(1.5rem, 1.1rem + 2vw, 2.25rem); line-height: 1.2; }
+#note { text-align: center; min-height: 1.5em; margin: .25rem 0; font-weight: 700; }
+.card { padding-bottom: 1.25rem; }
+#stage { overflow-x: clip; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.swap { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; border-radius: 50%; }
+.swap svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.waiting .swap { visibility: hidden; }
+#tone .text { font: 400 clamp(1.4rem, 7.3vw, 3.25rem)/1.1 Dela, Onest, sans-serif; overflow-wrap: anywhere; }
+.how { margin-top: .4rem; font-size: 1.125rem; text-wrap: pretty; }
+.strip { text-wrap: pretty; font-weight: 700; font-size: clamp(1.6rem, min(9.4vw, 4.8vh), 3.25rem); line-height: 1.45; transform: rotate(-.5deg); transform-origin: left; }
+.strip span { background: var(--chalk); color: var(--ink); padding: .06em .4em .1em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.waiting .strip span { background: none; color: inherit; padding: 0; }
+.fresh .strip, #tone.fresh .text { animation: unroll .3s cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes unroll { from { clip-path: inset(-10% 100% -10% 0); } to { clip-path: inset(-10% -5% -10% 0); } }
+.track { height: 6px; margin-top: .9rem; background: rgb(0 0 0 / .28); }
+.left { height: 100%; background: var(--action); transform-origin: left; }
+#heckle { background: var(--heckle); color: var(--ink); padding: 1.1rem 1.1rem 1.25rem; margin: .5rem -.25rem 1rem; transform: rotate(-1.2deg); animation: slap .22s ease-out; }
+#heckle .text { font-weight: 800; font-size: clamp(1.5rem, 7vw, 2.75rem); line-height: 1.2; }
 #heckle button { margin-top: .9rem; min-height: 48px; padding: 0 1.25rem; border-radius: 4px; background: var(--ink); color: var(--chalk); font-weight: 700; }
-#heckle:not([hidden]) + #crib { display: none; }
 @keyframes slap { from { transform: rotate(3deg) scale(1.25); opacity: 0; } }
 .lamp, .lamp body, .lamp .bar { background: var(--lamp); }
 .lamp .main { background: var(--chalk); }
@@ -107,10 +105,17 @@ h1, h2 { font: 400 clamp(1.15rem, 6.4vw, 1.5rem)/1.15 Dela, Onest, sans-serif; }
 }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
+@media (max-height: 620px) {
+  #clock { font-size: 3.25rem; margin-top: 0; }
+  #note { margin: 0; }
+  .card { padding-bottom: .5rem; }
+  .track { margin-top: .6rem; }
+  .how { font-size: 1rem; margin-top: .2rem; }
+  .strip { font-size: 1.45rem; }
+}
 @media (min-width: 48rem) {
   main { padding-top: 2.5rem; }
   h1 { font-size: 2.25rem; }
-  .row { padding-bottom: .75rem; }
   .bar { padding-bottom: 1.5rem; }
 }
 @media (prefers-reduced-motion: reduce) {

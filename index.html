@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Выкручивайся: случайные обстоятельства для стендап-истории</title>
-<meta name="description" content="Выпадает место, человек, желание и беда. Рассказывай историю на время, с помехами из зала.">
+<title>Выкручивайся: тренажёр историй для стендапа</title>
+<meta name="description" content="Рассказываешь свою историю, а по ходу выпадают обстоятельства, характеры и помехи из зала.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0f4a3c">
@@ -12,12 +12,12 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:site_name" content="Выкручивайся">
 <meta property="og:title" content="Выкручивайся: тренажёр историй для стендапа">
-<meta property="og:description" content="Выпадает место, человек, желание и беда. Рассказывай историю на время, с помехами из зала.">
+<meta property="og:description" content="Рассказываешь свою историю, а по ходу выпадают обстоятельства, характеры и помехи из зала.">
 <meta property="og:url" content="https://tnyking-creator.github.io/storytell-randomizer/">
 <meta property="og:image" content="https://tnyking-creator.github.io/storytell-randomizer/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Ты в лифте, который застрял. При этом на тебе костюм медведя. Рядом твой начальник. Но у тебя начинается икота.">
+<meta property="og:image:alt" content="Обстоятельства: захотелось по-большому, пропал паспорт. Характер: пафосный. Помеха из зала: «Не верю!»">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/onest-cyr.woff2" as="font" type="font/woff2" crossorigin>
@@ -27,51 +27,73 @@
 </head>
 <body>
 
-<main id="board">
+<main id="home">
   <header>
     <h1>Выкручивайся</h1>
     <button id="share" class="link" type="button">Поделиться</button>
   </header>
-  <p id="intro">Вот обстоятельства, расскажи историю. Удачное закрепи, остальное перекинь.</p>
-  <noscript><p>Без JavaScript обстоятельства не выпадут. Включи его в настройках браузера.</p></noscript>
-  <ol id="set"></ol>
-  <p id="hint"></p>
-  <div class="bar">
-    <button id="roll" class="main" type="button">Новый набор</button>
-    <button id="go" class="second" type="button">Рассказать</button>
+  <p id="intro">Рассказывай свою историю. По ходу будет выпадать неожиданное: вплети, отыграй и веди дальше.</p>
+  <noscript><p>Без JavaScript ничего не выпадет. Включи его в настройках браузера.</p></noscript>
+
+  <div class="option big">
+    <label><input id="events" type="checkbox">
+      <span><b>Обстоятельства</b>Пропал паспорт, прилетела муха. Меняй статус, голос, уверенность, но оставайся в истории.</span></label>
+    <label class="every">Новое каждые <select id="event-every"></select></label>
   </div>
+  <div class="option big">
+    <label><input id="tones" type="checkbox">
+      <span><b>Интонации</b>Робкий, пафосный, похотливый. История та же, а рассказывает её уже другой характер.</span></label>
+    <label class="every">Новый каждые <select id="tone-every"></select></label>
+  </div>
+  <fieldset id="time">
+    <legend>Хронометраж</legend>
+    <div class="stepper">
+      <button id="less" type="button" aria-label="Меньше на 30 секунд">-</button>
+      <output id="total" aria-live="polite"></output>
+      <button id="more" type="button" aria-label="Больше на 30 секунд">+</button>
+    </div>
+    <div id="presets">
+      <button type="button" value="60">1 мин</button>
+      <button type="button" value="180">3 мин</button>
+      <button type="button" value="300">5 мин</button>
+      <button type="button" value="600">10 мин</button>
+    </div>
+  </fieldset>
+  <div class="option">
+    <label><input id="heckles" type="checkbox">
+      <span><b>Помеха из зала</b>В случайный момент в зале что-то произойдёт. Ответь и вернись в историю.</span></label>
+  </div>
+  <div class="option">
+    <label><input id="sound" type="checkbox"><span><b>Звук при смене</b></span></label>
+  </div>
+
+
+  <div class="bar"><button id="start" class="main" type="button">Начать</button></div>
 </main>
 
 <section id="stage" hidden>
-  <div id="setup">
-    <h2 tabindex="-1">Сколько рассказываешь?</h2>
-    <fieldset id="minutes">
-      <legend class="sr">Время на рассказ</legend>
-      <label><input type="radio" name="min" value="1"><span>1 минута</span></label>
-      <label><input type="radio" name="min" value="3" checked><span>3 минуты</span></label>
-      <label><input type="radio" name="min" value="5"><span>5 минут</span></label>
-    </fieldset>
-    <label class="check"><input id="heckle-on" type="checkbox" checked>
-      <span><b>Помеха из зала</b>В случайный момент что-то произойдёт. Отреагируй и вернись в историю.</span></label>
-    <p>Ближе к концу экран загорится красным, как лампа в клубе: пора к финалу.</p>
-    <div class="bar">
-      <button id="start" class="main" type="button">Начать</button>
-      <button id="back" class="second" type="button">К набору</button>
+  <p id="clock" role="timer" tabindex="-1"></p>
+  <p id="note" role="status"></p>
+  <div id="cards">
+    <div id="tone" class="card" aria-live="polite">
+      <div class="top"><span>Характер</span><button class="swap" type="button" aria-label="Другой характер" title="Другое"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.7-2.5M21 20v-5.5h-5.5"/></svg></button></div>
+      <p class="text"></p>
+      <p class="how"></p>
+      <div class="track"><div class="left"></div></div>
     </div>
-  </div>
-
-  <div id="run" hidden>
-    <p id="clock" role="timer" tabindex="-1"></p>
-    <p id="note" role="status"></p>
+    <div id="event" class="card" aria-live="polite">
+      <div class="top"><span>Обстоятельство</span><button class="swap" type="button" aria-label="Другое обстоятельство" title="Другое"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5M3 4v5.5h5.5M4 13a8 8 0 0 0 14.3 4l2.7-2.5M21 20v-5.5h-5.5"/></svg></button></div>
+      <p class="strip"><span class="text"></span></p>
+      <div class="track"><div class="left"></div></div>
+    </div>
     <div id="heckle" role="alert" hidden>
-      <p></p>
+      <p class="text"></p>
       <button type="button">Дальше</button>
     </div>
-    <ul id="crib"></ul>
-    <div class="bar">
-      <button id="pause" class="main" type="button">Пауза</button>
-      <button id="stop" class="second" type="button">Закончить</button>
-    </div>
+  </div>
+  <div class="bar">
+    <button id="pause" class="main" type="button">Пауза</button>
+    <button id="stop" class="second" type="button">Закончить</button>
   </div>
 </section>
 
