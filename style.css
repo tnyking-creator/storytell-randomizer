@@ -105,6 +105,7 @@ select { font: inherit; font-weight: 700; color: var(--chalk); background-color:
 #marks button { min-height: 44px; }
 #marks time { flex: none; width: 3.2em; font-weight: 700; font-variant-numeric: tabular-nums; }
 #marks .current { background: rgb(0 0 0 / .28); border-radius: 4px; }
+#privacy { font-size: .875rem; margin: .5rem 0 1rem; max-width: 34rem; text-wrap: pretty; }
 #last { align-self: flex-start; }
 
 .lamp, .lamp body, .lamp .bar { background: var(--lamp); }

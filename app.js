@@ -1,6 +1,7 @@
 import { events, tones, heckles } from "./data.js";
 import { EVERY, TIME, clampTime, encode, decode, makeDeck, heckleTimes, createRun, lampAt, formatTime } from "./engine.js";
 import * as recorder from "./recorder.js";
+import { count, countVisit } from "./stats.js";
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -131,6 +132,8 @@ async function start() {
   clearInterval(ticker);
   ticker = setInterval(tick, 100);
   tick();
+  count("Старт: " + [settings.events && "обстоятельства", settings.tones && "интонации", settings.heckles && "помеха", recording && "запись"].filter(Boolean).join(" + "));
+  count("Хронометраж: " + formatTime(settings.total));
 }
 
 function tick() {
@@ -163,6 +166,7 @@ const mark = (kind, at) => marks.push({ at, text: MARK[kind](run.now[kind]) });
 
 async function finish() {
   over = true;
+  if (passed() >= settings.total) count("Финиш: до конца");
   signal(["end"]);
   $("#pause").disabled = $("#stop").disabled = true; // запись дописывается
   await halt();
@@ -222,6 +226,7 @@ $("#save").onclick = async () => {
     try {
       await navigator.share({ files: [file] });
       take.saved = true;
+  count("Запись сохранена");
       return;
     } catch (e) {
       if (e.name === "AbortError") return;
@@ -232,6 +237,7 @@ $("#save").onclick = async () => {
   link.download = file.name;
   link.click();
   take.saved = true;
+  count("Запись сохранена");
 };
 
 $("#last").onclick = () => {
@@ -287,6 +293,7 @@ function drawBars(t) {
 
 for (const [kind, card] of Object.entries(CARDS)) {
   card.querySelector(".swap").onclick = () => {
+    if (run.now[kind]) count("Пропуск: " + [run.now[kind]].flat()[0]);
     run.swap(kind, passed());
     mark(kind, passed());
     drawCard(kind);
@@ -404,3 +411,4 @@ function signal(changed) {
 }
 
 show(decode(location.hash));
+countVisit();
